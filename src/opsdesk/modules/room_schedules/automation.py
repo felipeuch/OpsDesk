@@ -10,6 +10,7 @@ from modules.room_schedules.config import load_config
 
 
 OUTPUT_MARKER = "Archivo generado:"
+ALL_MODULES_MARKER = "Archivo generado (todos los modulos):"
 PROCESSED_MARKER = "Original movido a Procesados:"
 ERROR_MARKER = "ERROR:"
 
@@ -211,6 +212,7 @@ def is_excel_available():
 def parse_powershell_output(output):
     parsed = {
         "output_path": None,
+        "output_all_path": None,
         "processed_path": None,
         "error": None,
     }
@@ -219,6 +221,7 @@ def parse_powershell_output(output):
         line = raw_line.strip()
         for marker, key in (
             (OUTPUT_MARKER, "output_path"),
+            (ALL_MODULES_MARKER, "output_all_path"),
             (PROCESSED_MARKER, "processed_path"),
             (ERROR_MARKER, "error"),
         ):
@@ -234,7 +237,8 @@ def extract_week_from_filename(filename):
     match = re.match(
         r"^HORARIOS SEMANA "
         r"(\d{2}-\d{2}-\d{4} AL \d{2}-\d{2}-\d{4})"
-        r"(?:_REPROCESO_\d{6})?\.xlsx$",
+        r"(?:_REPROCESO_\d{6})?"
+        r"(?: \(TODOS LOS MODULOS\))?\.xlsx$",
         Path(filename).name,
         re.IGNORECASE,
     )
@@ -267,6 +271,7 @@ def run_automation(config=None):
         return {
             "success": success,
             "output_path": values.get("output_path"),
+            "output_all_path": values.get("output_all_path"),
             "processed_path": values.get("processed_path"),
             "week": values.get("week"),
             "log_path": values.get("log_path"),
@@ -373,6 +378,7 @@ def run_automation(config=None):
     return result(
         success,
         output_path=parsed["output_path"],
+        output_all_path=parsed["output_all_path"],
         processed_path=parsed["processed_path"],
         week=(
             extract_week_from_filename(parsed["output_path"])

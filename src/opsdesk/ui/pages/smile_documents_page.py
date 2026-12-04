@@ -36,6 +36,12 @@ from modules.smile_documents.config import (
 from ui.dialogs.document_error_detail_dialog import (
     DocumentErrorDetailDialog,
 )
+from ui.widgets.folder_files_tab import (
+    DeleteButtons,
+    add_folder_tab,
+    refresh_folder_tabs,
+    set_folder_tabs_busy,
+)
 
 
 AUDIT_DATA_ROLE = int(Qt.ItemDataRole.UserRole) + 1
@@ -150,7 +156,7 @@ class SmileDocumentsPage(QWidget):
 
         layout.addLayout(header_layout)
 
-        title = QLabel("Documentos SMILE")
+        title = QLabel("Documentos SMILE (Aditamentos)")
         title.setProperty("role", "pageTitle")
 
         description = QLabel(
@@ -286,6 +292,12 @@ class SmileDocumentsPage(QWidget):
         processed_buttons.addWidget(self.clear_processed_button)
         processed_buttons.addWidget(processed_refresh_button)
         processed_buttons.addStretch()
+        self.processed_delete_buttons = DeleteButtons(
+            self, self.processed_table, processed_buttons, "Procesados",
+            lambda: load_config().processed_dir, suffixes={".pdf"},
+            refresh_fn=self.refresh_status, delete_text="Eliminar",
+            with_clean=False, insert_at=1,
+        )
         processed_layout.addLayout(processed_buttons)
 
         error_tab = QWidget()
@@ -331,11 +343,21 @@ class SmileDocumentsPage(QWidget):
         error_buttons.addWidget(self.error_delete_button)
         error_buttons.addWidget(error_refresh_button)
         error_buttons.addStretch()
+        self.error_clean_buttons = DeleteButtons(
+            self, self.error_table, error_buttons, "Errores",
+            lambda: load_config().error_dir, suffixes={".pdf"},
+            refresh_fn=self.refresh_status, clean_text="Limpiar errores",
+            with_delete=False, insert_at=4, multi=False,
+        )
         error_layout.addLayout(error_buttons)
 
         self.documents_tabs.addTab(pending_tab, "Pendientes (0)")
         self.documents_tabs.addTab(processed_tab, "Procesados (0)")
         self.documents_tabs.addTab(error_tab, "Errores (0)")
+        add_folder_tab(
+            self, self.documents_tabs, "Auditoría", lambda: load_config().log_dir,
+            description="Registros de cada ejecución.",
+        )
         layout.addWidget(self.documents_tabs, 1)
 
         # Botón ejecutar
@@ -429,6 +451,7 @@ class SmileDocumentsPage(QWidget):
         return table
 
     def refresh_status(self):
+        refresh_folder_tabs(self)
         try:
             preparar_directorios()
 

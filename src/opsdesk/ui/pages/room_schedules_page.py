@@ -30,6 +30,12 @@ from modules.room_schedules.automation import (
     select_latest_input,
 )
 from modules.room_schedules.config import load_config
+from ui.widgets.folder_files_tab import (
+    DeleteButtons,
+    add_folder_tab,
+    refresh_folder_tabs,
+    set_folder_tabs_busy,
+)
 
 
 class ExcelDropZone(QFrame):
@@ -272,6 +278,10 @@ class RoomSchedulesPage(QWidget):
         self.tabs.addTab(pending_tab, "Pendientes (0)")
         self.tabs.addTab(generated_tab, "Generados (0)")
         self.tabs.addTab(processed_tab, "Procesados (0)")
+        add_folder_tab(
+            self, self.tabs, "Auditoría", lambda: load_config().log_dir,
+            description="Registros de cada vez que se generaron horarios.",
+        )
         layout.addWidget(self.tabs, 1)
 
         generate_layout = QHBoxLayout()
@@ -315,6 +325,7 @@ class RoomSchedulesPage(QWidget):
         return table
 
     def refresh_status(self):
+        refresh_folder_tabs(self)
         try:
             config = load_config()
             prepare_directories(config)
@@ -420,6 +431,7 @@ class RoomSchedulesPage(QWidget):
         )
 
     def set_execution_active(self, active):
+        set_folder_tabs_busy(self, active)
         self.execution_active = bool(active)
         self.update_action_buttons()
 

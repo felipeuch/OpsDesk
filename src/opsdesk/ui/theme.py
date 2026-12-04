@@ -1,3 +1,7 @@
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QPalette
+
+
 COLORS = {
     "background": "#F4F6F8",
     "surface": "#FFFFFF",
@@ -208,7 +212,52 @@ QToolTip {{
 """
 
 
+def build_light_palette():
+    """Paleta clara explícita para que Windows no imponga la oscura."""
+    palette = QPalette()
+    roles = {
+        QPalette.ColorRole.Window: COLORS["background"],
+        QPalette.ColorRole.WindowText: COLORS["text"],
+        QPalette.ColorRole.Base: COLORS["surface"],
+        QPalette.ColorRole.AlternateBase: COLORS["surface_alt"],
+        QPalette.ColorRole.Text: COLORS["text"],
+        QPalette.ColorRole.Button: COLORS["surface"],
+        QPalette.ColorRole.ButtonText: COLORS["text"],
+        QPalette.ColorRole.BrightText: "#FFFFFF",
+        QPalette.ColorRole.PlaceholderText: COLORS["muted"],
+        QPalette.ColorRole.Highlight: COLORS["accent"],
+        QPalette.ColorRole.HighlightedText: "#FFFFFF",
+        QPalette.ColorRole.ToolTipBase: "#2C333A",
+        QPalette.ColorRole.ToolTipText: "#FFFFFF",
+        QPalette.ColorRole.Link: COLORS["accent"],
+        QPalette.ColorRole.LinkVisited: COLORS["accent_hover"],
+        QPalette.ColorRole.Light: "#FFFFFF",
+        QPalette.ColorRole.Midlight: "#EEF2F4",
+        QPalette.ColorRole.Mid: COLORS["border_strong"],
+        QPalette.ColorRole.Dark: "#8C99A6",
+        QPalette.ColorRole.Shadow: "#5D6975",
+    }
+    for role, color in roles.items():
+        palette.setColor(role, QColor(color))
+
+    disabled = QColor("#98A2AD")
+    for role in (
+        QPalette.ColorRole.WindowText,
+        QPalette.ColorRole.Text,
+        QPalette.ColorRole.ButtonText,
+    ):
+        palette.setColor(QPalette.ColorGroup.Disabled, role, disabled)
+    return palette
+
+
 def apply_theme(app):
+    # OpsDesk solo tiene tema claro. En Windows 11 con modo oscuro, Qt
+    # adopta la paleta oscura del sistema y los textos oscuros del QSS
+    # quedan sobre fondos oscuros (QMessageBox, áreas con scroll, etc.).
+    hints = app.styleHints()
+    if hasattr(hints, "setColorScheme"):  # Qt >= 6.8
+        hints.setColorScheme(Qt.ColorScheme.Light)
+    app.setPalette(build_light_palette())
     app.setStyleSheet(APPLICATION_STYLE)
 
 

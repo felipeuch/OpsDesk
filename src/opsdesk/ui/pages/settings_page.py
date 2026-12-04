@@ -72,7 +72,7 @@ class SettingsPage(QWidget):
         card_layout.setSpacing(10)
 
         section_title = QLabel(
-            "Documentos SMILE"
+            "Documentos SMILE (Aditamentos)"
         )
 
         section_title.setStyleSheet(
@@ -384,7 +384,7 @@ class SettingsPage(QWidget):
             "Restaurar configuración",
             (
                 "¿Deseas restaurar los valores "
-                "predeterminados de Documentos SMILE?"
+                "predeterminados de Documentos SMILE (Aditamentos)?"
             ),
             QMessageBox.StandardButton.Yes
             | QMessageBox.StandardButton.No,

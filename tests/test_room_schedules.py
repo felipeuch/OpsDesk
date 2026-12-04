@@ -336,6 +336,39 @@ class RoomSchedulesTests(unittest.TestCase):
             r"C:\Procesados\reporte.xlsx",
         )
 
+    def test_parse_powershell_output_with_all_modules_file(self):
+        output = (
+            "[x] Archivo generado (todos los modulos): "
+            "C:\\Salida\\HORARIOS SEMANA 28-09-2026 AL 04-10-2026 (TODOS LOS MODULOS).xlsx\n"
+            "[x] Archivo generado: C:\\Salida\\HORARIOS SEMANA 28-09-2026 AL 04-10-2026.xlsx\n"
+        )
+        result = automation.parse_powershell_output(output)
+        self.assertEqual(
+            result["output_path"],
+            r"C:\Salida\HORARIOS SEMANA 28-09-2026 AL 04-10-2026.xlsx",
+        )
+        self.assertEqual(
+            result["output_all_path"],
+            r"C:\Salida\HORARIOS SEMANA 28-09-2026 AL 04-10-2026 (TODOS LOS MODULOS).xlsx",
+        )
+        self.assertEqual(
+            automation.extract_week_from_filename(result["output_all_path"].split("\\")[-1]),
+            "28-09-2026 AL 04-10-2026",
+        )
+
+    def test_script_saves_all_modules_copy_before_hiding(self):
+        script = (
+            Path(__file__).resolve().parents[1]
+            / "src" / "opsdesk" / "modules" / "room_schedules"
+            / "resources" / "procesar_horarios.ps1"
+        ).read_text(encoding="utf-8-sig")
+        copy_at = script.index("$outputWb.SaveCopyAs($outputPathTodos)")
+        hide_at = script.index("Hide-EmptyModules -Worksheet $ws -Events")
+        save_at = script.rindex("$outputWb.Save()")
+        self.assertLess(copy_at, hide_at)
+        self.assertLess(hide_at, save_at)
+        self.assertIn("(TODOS LOS MODULOS).xlsx", script)
+
     def test_extract_week_from_regular_and_reprocessed_names(self):
         regular = "HORARIOS SEMANA 28-09-2026 AL 04-10-2026.xlsx"
         reprocessed = (
@@ -586,12 +619,12 @@ class RoomSchedulesTests(unittest.TestCase):
 
         self.assertIsNotNone(window.room_schedules_page)
         self.assertEqual(window.windowTitle(), "OpsDesk")
-        self.assertEqual(__version__, "0.4.1")
+        self.assertEqual(__version__, "0.5.0")
         sidebar_texts = {
             label.text()
             for label in window.findChildren(QLabel)
         }
-        self.assertIn("OpsDesk 0.4.1", sidebar_texts)
+        self.assertIn("OpsDesk 0.5.0", sidebar_texts)
         window.close()
         window.deleteLater()
         QApplication.processEvents()

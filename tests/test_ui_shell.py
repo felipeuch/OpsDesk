@@ -11,7 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src" / "opsdesk"))
 
 from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
+from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QPalette
 from PySide6.QtWidgets import (
     QApplication,
     QLabel,
@@ -109,6 +109,14 @@ class UiShellTests(unittest.TestCase):
         set_button_role(button, "destructive")
         self.assertEqual(button.property("role"), "destructive")
 
+    def test_theme_forces_light_palette_even_in_system_dark_mode(self):
+        apply_theme(self.app)
+        palette = self.app.palette()
+        self.assertGreater(palette.color(QPalette.ColorRole.Window).lightness(), 200)
+        self.assertGreater(palette.color(QPalette.ColorRole.Base).lightness(), 200)
+        self.assertLess(palette.color(QPalette.ColorRole.Text).lightness(), 80)
+        self.assertLess(palette.color(QPalette.ColorRole.WindowText).lightness(), 80)
+
     def test_main_window_builds_maximizes_and_uses_shared_drop_zones(self):
         apply_theme(self.app)
         window = MainWindow()
@@ -117,7 +125,9 @@ class UiShellTests(unittest.TestCase):
         self.assertTrue(window.isMaximized())
         author = window.findChild(QLabel, "sidebarAuthor")
         version = window.findChild(QLabel, "sidebarVersion")
-        self.assertEqual(author.text(), "Creado por Felipe Silva")
+        self.assertIn("Creado por Felipe Silva", author.text())
+        self.assertIn("linkedin.com/in/felipeasilvaf", author.text())
+        self.assertTrue(author.openExternalLinks())
         self.assertEqual(version.text(), f"OpsDesk {__version__}")
         self.assertIsInstance(window.smile_students_page.drop_zone, ExcelDropZone)
         self.assertIsInstance(window.smile_schedules_page.drop_zone, ExcelDropZone)

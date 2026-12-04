@@ -121,6 +121,32 @@ try {
             "import modules.smile_students.robot; " +
             "import modules.smile_students.automation; " +
             "import modules.smile_students.config; " +
+            "import modules.smile_students_delete.robot; " +
+            "import modules.smile_students_delete.automation; " +
+            "import modules.smile_students_delete.config; " +
+            "import modules.smile_unassign.robot; " +
+            "import modules.smile_unassign.automation; " +
+            "import modules.smile_unassign.config; " +
+            "import modules.smile_assign.robot; " +
+            "import modules.smile_assign.automation; " +
+            "import modules.smile_assign.config; " +
+            "import modules.smile_treatments.robot; " +
+            "import modules.smile_treatments.automation; " +
+            "import modules.smile_treatments.config; " +
+            "from ui.pages.smile_treatments_create_page import SmileTreatmentsCreatePage; " +
+            "from ui.workers.smile_treatments_create_worker import SmileTreatmentsCreateWorker; " +
+            "import modules.smile_treatments.update_robot; " +
+            "import modules.smile_treatments.update_automation; " +
+            "from ui.pages.smile_treatments_update_page import SmileTreatmentsUpdatePage; " +
+            "from ui.workers.smile_treatments_update_worker import SmileTreatmentsUpdateWorker; " +
+            "import modules.smile_treatments.deactivate_robot; " +
+            "import modules.smile_treatments.deactivate_automation; " +
+            "from ui.pages.smile_treatments_deactivate_page import SmileTreatmentsDeactivatePage; " +
+            "from ui.workers.smile_treatments_deactivate_worker import SmileTreatmentsDeactivateWorker; " +
+            "from ui.pages.smile_assign_page import SmileAssignPage; " +
+            "from ui.workers.smile_assign_worker import SmileAssignWorker; " +
+            "from ui.pages.smile_unassign_page import SmileUnassignPage; " +
+            "from ui.workers.smile_unassign_worker import SmileUnassignWorker; " +
             "import modules.smile_schedules.robot; " +
             "import modules.smile_schedules.automation; " +
             "import modules.smile_schedules.config; " +
@@ -132,9 +158,11 @@ try {
             "from ui.widgets.excel_drop_zone import ExcelDropZone; " +
             "from ui.dialogs.message_dialogs import show_info; " +
             "from ui.pages.smile_students_page import SmileStudentsPage; " +
+            "from ui.pages.smile_students_delete_page import SmileStudentsDeletePage; " +
             "from ui.pages.smile_schedules_page import SmileSchedulesPage; " +
             "from ui.pages.smile_subjects_page import SmileSubjectsPage; " +
             "from ui.workers.smile_students_worker import SmileStudentsWorker; " +
+            "from ui.workers.smile_students_delete_worker import SmileStudentsDeleteWorker; " +
             "from ui.workers.smile_schedules_worker import SmileSchedulesWorker; " +
             "from ui.workers.smile_subjects_worker import SmileSubjectsWorker; " +
             "from ui.dialogs.smile_admin_credentials_dialog import " +

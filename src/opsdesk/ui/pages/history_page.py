@@ -1,6 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from PySide6.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QMessageBox,
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -11,8 +14,73 @@ from PySide6.QtWidgets import (
 )
 
 from infrastructure.database.database import (
+    clear_executions,
+    delete_executions,
     get_executions,
 )
+from ui.theme import set_button_role
+
+
+CLEAN_OPTIONS = (
+    ("Todo el historial", None),
+    ("Registros de más de 7 días", 7),
+    ("Registros de más de 30 días", 30),
+    ("Registros de más de 90 días", 90),
+)
+
+
+class ClearHistoryDialog(QDialog):
+    """Pregunta qué parte del historial limpiar."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setProperty("themed", True)
+        self.setWindowTitle("Limpiar historial")
+        self.setMinimumWidth(420)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 22, 24, 22)
+        layout.setSpacing(10)
+
+        title = QLabel("Limpiar historial")
+        title.setProperty("role", "dialogTitle")
+        detail = QLabel(
+            "Se borrarán los registros de ejecuciones de esta pantalla. "
+            "Los archivos de auditoría (CSV) de cada automatización no se "
+            "tocan."
+        )
+        detail.setWordWrap(True)
+        self.option_combo = QComboBox()
+        for text, days in CLEAN_OPTIONS:
+            self.option_combo.addItem(text, days)
+
+        layout.addWidget(title)
+        layout.addWidget(detail)
+        layout.addSpacing(6)
+        layout.addWidget(QLabel("¿Qué quieres borrar?"))
+        layout.addWidget(self.option_combo)
+        layout.addSpacing(12)
+
+        buttons = QHBoxLayout()
+        cancel_button = QPushButton("Cancelar")
+        self.clean_button = QPushButton("Limpiar")
+        set_button_role(self.clean_button, "destructive")
+        cancel_button.setDefault(True)
+        cancel_button.clicked.connect(self.reject)
+        self.clean_button.clicked.connect(self.accept)
+        buttons.addStretch()
+        buttons.addWidget(cancel_button)
+        buttons.addWidget(self.clean_button)
+        layout.addLayout(buttons)
+
+    def selected_cutoff(self):
+        days = self.option_combo.currentData()
+        if days is None:
+            return None
+        return datetime.now() - timedelta(days=days)
+
+    def selected_text(self):
+        return self.option_combo.currentText().lower()
 
 from ui.dialogs.execution_detail_dialog import (
     ExecutionDetailDialog,
@@ -40,9 +108,13 @@ class HistoryPage(QWidget):
         refresh_button.clicked.connect(
             self.refresh
         )
+        self.clear_button = QPushButton("Limpiar historial")
+        set_button_role(self.clear_button, "destructive")
+        self.clear_button.clicked.connect(self.clear_history)
 
         header.addWidget(title)
         header.addStretch()
+        header.addWidget(self.clear_button)
         header.addWidget(refresh_button)
 
         main_layout.addLayout(header)
@@ -97,6 +169,7 @@ class HistoryPage(QWidget):
                 widget.deleteLater()
 
         executions = get_executions()
+        self.clear_button.setEnabled(bool(executions))
 
         if not executions:
             empty = QLabel(
@@ -278,6 +351,17 @@ class HistoryPage(QWidget):
                 self.show_execution_detail(item)
         )
 
+        delete_button = QPushButton("Eliminar")
+        delete_button.setFixedWidth(100)
+        set_button_role(delete_button, "destructive")
+        delete_button.clicked.connect(
+            lambda checked=False, item=execution:
+                self.delete_execution(item)
+        )
+
+        detail_layout.addWidget(
+            delete_button
+        )
         detail_layout.addWidget(
             detail_button
         )
@@ -287,6 +371,87 @@ class HistoryPage(QWidget):
         )
 
         return card
+
+    def confirm(self, title, message, action_text):
+        dialog = QMessageBox(self)
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setWindowTitle(title)
+        dialog.setText(message)
+        cancel = dialog.addButton("Cancelar", QMessageBox.ButtonRole.RejectRole)
+        action = dialog.addButton(action_text, QMessageBox.ButtonRole.DestructiveRole)
+        dialog.setDefaultButton(cancel)
+        dialog.setEscapeButton(cancel)
+        dialog.exec()
+        return dialog.clickedButton() is action
+
+    def delete_execution(self, execution):
+        started = datetime.fromisoformat(execution["started_at"])
+        if not self.confirm(
+            "Eliminar registro",
+            (
+                "¿Eliminar este registro del historial?\n\n"
+                f'{execution["module_name"]} · '
+                f'{started.strftime("%d/%m/%Y %H:%M")}\n\n'
+                "El archivo de auditoría de la automatización se conserva."
+            ),
+            "Eliminar",
+        ):
+            return
+        try:
+            delete_executions([execution["id"]])
+        except Exception as exc:
+            QMessageBox.warning(
+                self, "Eliminar registro", "No fue posible eliminar el registro."
+            )
+            print(f"Error eliminando registro de historial: {exc}")
+        self.refresh()
+
+    def clear_history(self):
+        dialog = ClearHistoryDialog(self)
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        cutoff = dialog.selected_cutoff()
+        dialog.deleteLater()
+        if not accepted:
+            return
+
+        executions = get_executions()
+        affected = [
+            execution
+            for execution in executions
+            if cutoff is None
+            or datetime.fromisoformat(execution["started_at"]) < cutoff
+        ]
+        if not affected:
+            QMessageBox.information(
+                self,
+                "Limpiar historial",
+                "No hay registros que cumplan esa condición.",
+            )
+            return
+        if not self.confirm(
+            "Limpiar historial",
+            (
+                f"Se eliminarán {len(affected)} de {len(executions)} "
+                "registros del historial.\n\nEsta acción no se puede deshacer."
+            ),
+            "Limpiar",
+        ):
+            return
+        try:
+            removed = clear_executions(cutoff)
+        except Exception as exc:
+            QMessageBox.warning(
+                self, "Limpiar historial", "No fue posible limpiar el historial."
+            )
+            print(f"Error limpiando historial: {exc}")
+            self.refresh()
+            return
+        self.refresh()
+        QMessageBox.information(
+            self,
+            "Limpiar historial",
+            f"Se eliminaron {removed} registros del historial.",
+        )
 
     @staticmethod
     def format_duration(seconds):

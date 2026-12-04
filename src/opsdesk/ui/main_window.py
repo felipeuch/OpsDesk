@@ -33,6 +33,14 @@ from ui.pages.room_schedules_page import (
 from ui.pages.smile_students_page import (
     SmileStudentsPage,
 )
+from ui.pages.smile_students_delete_page import (
+    SmileStudentsDeletePage,
+)
+from ui.pages.smile_unassign_page import SmileUnassignPage
+from ui.pages.smile_assign_page import SmileAssignPage
+from ui.pages.smile_treatments_create_page import SmileTreatmentsCreatePage
+from ui.pages.smile_treatments_update_page import SmileTreatmentsUpdatePage
+from ui.pages.smile_treatments_deactivate_page import SmileTreatmentsDeactivatePage
 from ui.pages.smile_schedules_page import (
     SmileSchedulesPage,
 )
@@ -53,6 +61,14 @@ from ui.workers.room_schedules_worker import (
 from ui.workers.smile_students_worker import (
     SmileStudentsWorker,
 )
+from ui.workers.smile_students_delete_worker import (
+    SmileStudentsDeleteWorker,
+)
+from ui.workers.smile_unassign_worker import SmileUnassignWorker
+from ui.workers.smile_assign_worker import SmileAssignWorker
+from ui.workers.smile_treatments_create_worker import SmileTreatmentsCreateWorker
+from ui.workers.smile_treatments_update_worker import SmileTreatmentsUpdateWorker
+from ui.workers.smile_treatments_deactivate_worker import SmileTreatmentsDeactivateWorker
 from ui.workers.smile_schedules_worker import (
     SmileSchedulesWorker,
 )
@@ -77,6 +93,9 @@ from ui.pages.dashboard_page import (
 )
 from ui.theme import set_button_role
 from version import __version__
+
+AUTHOR_URL = "https://www.linkedin.com/in/felipeasilvaf/"
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -130,11 +149,6 @@ class MainWindow(QMainWindow):
 
         sidebar_layout.addWidget(dashboard_button)
         sidebar_layout.addWidget(automations_button)
-        for text in ("Diagnósticos", "Herramientas", "Sistemas", "Procedimientos"):
-            placeholder = QPushButton(text)
-            placeholder.setEnabled(False)
-            set_button_role(placeholder, "navigation")
-            sidebar_layout.addWidget(placeholder)
         sidebar_layout.addWidget(history_button)
 
         sidebar_layout.addStretch()
@@ -143,9 +157,17 @@ class MainWindow(QMainWindow):
         version_label = QLabel(f"OpsDesk {__version__}")
         version_label.setObjectName("sidebarVersion")
         version_label.setContentsMargins(18, 0, 18, 0)
-        author_label = QLabel("Creado por Felipe Silva")
+        author_label = QLabel(
+            f'<a href="{AUTHOR_URL}" style="color: #8F9AA6; text-decoration: none;">'
+            "Creado por Felipe Silva</a>"
+        )
         author_label.setObjectName("sidebarAuthor")
         author_label.setContentsMargins(18, 0, 18, 0)
+        author_label.setTextFormat(Qt.TextFormat.RichText)
+        author_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        author_label.setOpenExternalLinks(True)
+        author_label.setCursor(Qt.CursorShape.PointingHandCursor)
+        author_label.setToolTip("LinkedIn de Felipe Silva")
         sidebar_layout.addWidget(version_label)
         sidebar_layout.addWidget(author_label)
 
@@ -163,6 +185,12 @@ class MainWindow(QMainWindow):
         self.smile_page = SmileDocumentsPage()
         self.room_schedules_page = RoomSchedulesPage()
         self.smile_students_page = SmileStudentsPage()
+        self.smile_students_delete_page = SmileStudentsDeletePage()
+        self.smile_unassign_page = SmileUnassignPage()
+        self.smile_assign_page = SmileAssignPage()
+        self.smile_treatments_create_page = SmileTreatmentsCreatePage()
+        self.smile_treatments_update_page = SmileTreatmentsUpdatePage()
+        self.smile_treatments_deactivate_page = SmileTreatmentsDeactivatePage()
         self.smile_schedules_page = SmileSchedulesPage()
         self.smile_subjects_page = SmileSubjectsPage()
         self.history_page = HistoryPage()
@@ -173,6 +201,12 @@ class MainWindow(QMainWindow):
         self.pages.addWidget(self.smile_page)
         self.pages.addWidget(self.room_schedules_page)
         self.pages.addWidget(self.smile_students_page)
+        self.pages.addWidget(self.smile_students_delete_page)
+        self.pages.addWidget(self.smile_unassign_page)
+        self.pages.addWidget(self.smile_assign_page)
+        self.pages.addWidget(self.smile_treatments_create_page)
+        self.pages.addWidget(self.smile_treatments_update_page)
+        self.pages.addWidget(self.smile_treatments_deactivate_page)
         self.pages.addWidget(self.smile_schedules_page)
         self.pages.addWidget(self.smile_subjects_page)
         self.pages.addWidget(self.history_page)
@@ -227,6 +261,30 @@ class MainWindow(QMainWindow):
         self.smile_students_page.execute_requested.connect(
             self.execute_smile_students
         )
+        self.smile_students_delete_page.back_requested.connect(
+            self.show_automations
+        )
+        self.smile_students_delete_page.execute_requested.connect(
+            self.execute_smile_students_delete
+        )
+        self.smile_unassign_page.back_requested.connect(
+            self.show_automations
+        )
+        self.smile_unassign_page.execute_requested.connect(
+            self.execute_smile_unassign
+        )
+        self.smile_assign_page.back_requested.connect(
+            self.show_automations
+        )
+        self.smile_assign_page.execute_requested.connect(
+            self.execute_smile_assign
+        )
+        self.smile_treatments_create_page.back_requested.connect(
+            self.show_automations
+        )
+        self.smile_treatments_create_page.execute_requested.connect(
+            self.execute_smile_treatments_create
+        )
         self.smile_schedules_page.back_requested.connect(
             self.show_automations
         )
@@ -238,6 +296,18 @@ class MainWindow(QMainWindow):
         )
         self.smile_subjects_page.execute_requested.connect(
             self.execute_smile_subjects
+        )
+        self.smile_treatments_update_page.back_requested.connect(
+            self.show_automations
+        )
+        self.smile_treatments_update_page.execute_requested.connect(
+            self.execute_smile_treatments_update
+        )
+        self.smile_treatments_deactivate_page.back_requested.connect(
+            self.show_automations
+        )
+        self.smile_treatments_deactivate_page.execute_requested.connect(
+            self.execute_smile_treatments_deactivate
         )
 
         main_layout.addWidget(sidebar)
@@ -269,7 +339,7 @@ class MainWindow(QMainWindow):
 
         cards = (
             (
-                "Documentos SMILE",
+                "Documentos SMILE (Aditamentos)",
                 "Carga documentos pendientes en las fichas de SMILE.",
                 self.open_smile_module,
             ),
@@ -282,6 +352,36 @@ class MainWindow(QMainWindow):
                 "Crear Alumnos SMILE",
                 "Crea alumnos en SMILE Administrador desde un archivo Excel.",
                 self.open_smile_students_module,
+            ),
+            (
+                "Inactivar Alumnos SMILE",
+                "Desmarca «Activo» a alumnos de SMILE Administrador desde un Excel con sus RUT.",
+                self.open_smile_students_delete_module,
+            ),
+            (
+                "Desasignar Paciente de Prueba SMILE",
+                "Elimina todas las asignaciones de los pacientes de prueba indicados en un Excel.",
+                self.open_smile_unassign_module,
+            ),
+            (
+                "Asignar Paciente de Prueba SMILE",
+                "Asigna pacientes de prueba a un alumno en las asignaturas que elijas, desde un Excel.",
+                self.open_smile_assign_module,
+            ),
+            (
+                "Crear Tratamientos SMILE",
+                "Crea tratamientos (Trabajos → Tratamientos) desde un Excel con asignatura, descripción y costo.",
+                self.open_smile_treatments_create_module,
+            ),
+            (
+                "Modificar Tratamientos SMILE",
+                "Cambia el Costo Estándar de tratamientos existentes desde un Excel con código, descripción y costo.",
+                self.open_smile_treatments_update_module,
+            ),
+            (
+                "Inactivar Tratamientos SMILE",
+                "Deja inactivos tratamientos desde un Excel con código y/o descripción.",
+                self.open_smile_treatments_deactivate_module,
             ),
             (
                 "Asignar Horarios a Alumnos",
@@ -345,6 +445,36 @@ class MainWindow(QMainWindow):
         self.smile_students_page.refresh_status()
         self.pages.setCurrentWidget(self.smile_students_page)
 
+    def open_smile_students_delete_module(self):
+        self._set_active_navigation("automations")
+        self.smile_students_delete_page.refresh_status()
+        self.pages.setCurrentWidget(self.smile_students_delete_page)
+
+    def open_smile_unassign_module(self):
+        self._set_active_navigation("automations")
+        self.smile_unassign_page.refresh_status()
+        self.pages.setCurrentWidget(self.smile_unassign_page)
+
+    def open_smile_assign_module(self):
+        self._set_active_navigation("automations")
+        self.smile_assign_page.refresh_status()
+        self.pages.setCurrentWidget(self.smile_assign_page)
+
+    def open_smile_treatments_create_module(self):
+        self._set_active_navigation("automations")
+        self.smile_treatments_create_page.refresh_status()
+        self.pages.setCurrentWidget(self.smile_treatments_create_page)
+
+    def open_smile_treatments_update_module(self):
+        self._set_active_navigation("automations")
+        self.smile_treatments_update_page.refresh_status()
+        self.pages.setCurrentWidget(self.smile_treatments_update_page)
+
+    def open_smile_treatments_deactivate_module(self):
+        self._set_active_navigation("automations")
+        self.smile_treatments_deactivate_page.refresh_status()
+        self.pages.setCurrentWidget(self.smile_treatments_deactivate_page)
+
     def open_smile_schedules_module(self):
         self._set_active_navigation("automations")
         self.smile_schedules_page.refresh_status()
@@ -384,7 +514,7 @@ class MainWindow(QMainWindow):
         if total == 0:
             show_info(
                 self,
-                "Documentos SMILE",
+                "Documentos SMILE (Aditamentos)",
                 "No hay documentos PDF pendientes.",
             )
             return
@@ -434,7 +564,7 @@ class MainWindow(QMainWindow):
         self.progress_dialog.setCancelButton(None)
 
         self.progress_dialog.setWindowTitle(
-            "Documentos SMILE"
+            "Documentos SMILE (Aditamentos)"
         )
 
         self.progress_dialog.setMinimumDuration(0)
@@ -515,7 +645,7 @@ class MainWindow(QMainWindow):
         try:
             save_execution(
                 module_id="smile_documents",
-                module_name="Documentos SMILE",
+                module_name="Documentos SMILE (Aditamentos)",
                 started_at=self.smile_execution_started_at,
                 finished_at=finished_at,
                 status=status,
@@ -558,7 +688,7 @@ class MainWindow(QMainWindow):
         try:
             save_execution(
                 module_id="smile_documents",
-                module_name="Documentos SMILE",
+                module_name="Documentos SMILE (Aditamentos)",
                 started_at=self.smile_execution_started_at,
                 finished_at=finished_at,
                 status="failed",
@@ -582,7 +712,7 @@ class MainWindow(QMainWindow):
 
         QMessageBox.critical(
             self,
-            "Error en Documentos SMILE",
+            "Error en Documentos SMILE (Aditamentos)",
             (
                 "La automatización no pudo continuar.\n\n"
                 f"{error}"
@@ -658,6 +788,7 @@ class MainWindow(QMainWindow):
             if output_path
             else "No identificado"
         )
+        output_all_path = result.get("output_all_path")
         week = result.get("week") or "No identificada"
         dialog = QMessageBox(self)
         dialog.setIcon(QMessageBox.Icon.Information)
@@ -665,12 +796,22 @@ class MainWindow(QMainWindow):
         dialog.setText(
             "Horarios generados correctamente.\n\n"
             f"Semana: {week}\n"
-            f"Resultado: {output_name}"
+            f"Solo módulos con horario: {output_name}\n"
+            + (
+                f"Todos los módulos: {Path(output_all_path).name}"
+                if output_all_path
+                else ""
+            )
         )
         open_button = dialog.addButton(
             "Abrir resultado",
             QMessageBox.ButtonRole.ActionRole,
         )
+        open_all_button = dialog.addButton(
+            "Abrir todos los módulos",
+            QMessageBox.ButtonRole.ActionRole,
+        )
+        open_all_button.setEnabled(bool(output_all_path))
         close_button = dialog.addButton(
             "Cerrar",
             QMessageBox.ButtonRole.AcceptRole,
@@ -680,6 +821,8 @@ class MainWindow(QMainWindow):
         dialog.exec()
         if dialog.clickedButton() is open_button:
             self.room_schedules_page.open_path(output_path, self)
+        elif dialog.clickedButton() is open_all_button:
+            self.room_schedules_page.open_path(output_all_path, self)
 
         self.room_schedules_worker.deleteLater()
         self.room_schedules_worker = None
@@ -869,6 +1012,960 @@ class MainWindow(QMainWindow):
         self.smile_students_page.refresh_status()
         self.smile_students_worker.deleteLater()
         self.smile_students_worker = None
+
+    # ------------------------------------------------------------------
+    # Asignar Paciente de Prueba SMILE
+    # ------------------------------------------------------------------
+
+    def execute_smile_assign(self, excel_path, subjects):
+        if getattr(self, "smile_assign_worker", None):
+            return
+
+        dialog = SmileCredentialsDialog(self)
+        if not dialog.exec():
+            dialog.deleteLater()
+            return
+        credentials = dialog.get_credentials()
+        dialog.deleteLater()
+        username = credentials.pop("username")
+        password = credentials.pop("password")
+        credentials.clear()
+
+        self.smile_assign_started_at = datetime.now()
+        self.smile_assign_username = username
+        self.smile_assign_page.set_execution_active(True)
+        self.smile_assign_progress = QProgressDialog(
+            "Iniciando sesión en SMILE...", "", 0, 1, self
+        )
+        self.smile_assign_progress.setCancelButton(None)
+        self.smile_assign_progress.setWindowTitle("Asignar Paciente de Prueba SMILE")
+        self.smile_assign_progress.setMinimumDuration(0)
+        self.smile_assign_progress.setValue(0)
+
+        self.smile_assign_worker = SmileAssignWorker(
+            username=username,
+            password=password,
+            excel_path=excel_path,
+            subjects=subjects,
+            parent=self,
+        )
+        password = None
+        self.smile_assign_worker.progress.connect(
+            self.update_smile_assign_progress
+        )
+        self.smile_assign_worker.finished_process.connect(
+            self.smile_assign_finished
+        )
+        self.smile_assign_worker.failed.connect(self.smile_assign_failed)
+        self.smile_assign_worker.start()
+
+    def update_smile_assign_progress(self, data):
+        total = max(data.get("total", 0), 1)
+        self.smile_assign_progress.setMaximum(total)
+        self.smile_assign_progress.setValue(data.get("actual", 0))
+        self.smile_assign_progress.setLabelText(
+            data.get("mensaje", "Asignando pacientes...")
+        )
+
+    def smile_assign_finished(self, result):
+        finished_at = datetime.now()
+        self.smile_assign_progress.close()
+        errors = result.get("errores", 0)
+        missing = result.get("alumnos_no_encontrados", [])
+        ambiguous = result.get("alumnos_ambiguos", [])
+        to_review = len(missing) + len(ambiguous)
+        status = (
+            "completed" if errors == 0 and to_review == 0 else "completed_with_errors"
+        )
+        message = (
+            "Excel movido a Procesados."
+            if status == "completed"
+            else "Excel conservado en Pendientes para reintento."
+        )
+        try:
+            save_execution(
+                module_id="smile_assign",
+                module_name="Asignar Paciente de Prueba SMILE",
+                started_at=self.smile_assign_started_at,
+                finished_at=finished_at,
+                status=status,
+                username=self.smile_assign_username,
+                total=result.get("total", 0),
+                processed=result.get("asignados", 0),
+                errors=errors + to_review,
+                skipped=result.get("no_encontrados", 0) + result.get("ya_asignados", 0),
+                message=message,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        self.smile_assign_page.set_execution_active(False)
+        self.smile_assign_page.refresh_status()
+        summary = QMessageBox(self)
+        summary.setIcon(
+            QMessageBox.Icon.Warning if to_review or errors else QMessageBox.Icon.Information
+        )
+        summary.setWindowTitle("Proceso terminado")
+        omitted = result.get("omitidos", 0)
+        summary.setText(
+            "Proceso terminado.\n\n"
+            f'Asignaturas: {", ".join(result.get("asignaturas", []))}\n'
+            f'Filas del Excel: {result.get("total", 0)}\n'
+            f'Asignaciones hechas: {result.get("asignados", 0)}\n'
+            f'Ya estaban asignadas: {result.get("ya_asignados", 0)}\n'
+            f'Pacientes no encontrados: {result.get("no_encontrados", 0)}\n'
+            + (f"Alumnos no encontrados en la clínica: {len(missing)}\n" if missing else "")
+            + (f"Alumnos con nombre ambiguo: {len(ambiguous)}\n" if ambiguous else "")
+            + f"Errores: {errors}\n"
+            + (f"Filas omitidas del Excel: {omitted}\n" if omitted else "")
+            + f"\n{message}"
+            + self.students_to_review_text(missing, ambiguous)
+        )
+        audit_path = result.get("log_path")
+        audit_button = summary.addButton("Ver auditoría", QMessageBox.ButtonRole.ActionRole)
+        close_button = summary.addButton("Cerrar", QMessageBox.ButtonRole.AcceptRole)
+        audit_button.setEnabled(bool(audit_path))
+        summary.setDefaultButton(close_button)
+        summary.exec()
+        if summary.clickedButton() is audit_button:
+            self.smile_assign_page.open_audit(audit_path, self)
+
+        self.smile_assign_worker.deleteLater()
+        self.smile_assign_worker = None
+
+    @staticmethod
+    def students_to_review_text(missing, ambiguous, limit=12):
+        """Lista legible de alumnos que no se pudieron asignar."""
+        lines = []
+        for item in missing:
+            lines.append(
+                f'• No se encontró al alumno {item["alumno"]} en la clínica '
+                f'{item["asignatura"]} (paciente {item["codigo"]}).'
+            )
+        for item in ambiguous:
+            lines.append(
+                f'• {item["alumno"]} coincide con varios alumnos en '
+                f'{item["asignatura"]} (paciente {item["codigo"]}); '
+                "escribe el nombre más completo."
+            )
+        if not lines:
+            return ""
+        shown = lines[:limit]
+        if len(lines) > limit:
+            shown.append(f"… y {len(lines) - limit} más (ver auditoría).")
+        return "\n\nPara revisar:\n" + "\n".join(shown)
+
+    def smile_assign_failed(self, result):
+        finished_at = datetime.now()
+        self.smile_assign_progress.close()
+        error = result.get("error") or "La asignación de pacientes no pudo completarse."
+        try:
+            save_execution(
+                module_id="smile_assign",
+                module_name="Asignar Paciente de Prueba SMILE",
+                started_at=self.smile_assign_started_at,
+                finished_at=finished_at,
+                status="failed",
+                username=self.smile_assign_username,
+                total=0,
+                processed=0,
+                errors=1,
+                skipped=0,
+                message=error,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        QMessageBox.critical(
+            self,
+            "Asignar Paciente de Prueba SMILE",
+            f"La automatización no pudo continuar.\n\n{error}",
+        )
+        self.smile_assign_page.set_execution_active(False)
+        self.smile_assign_page.refresh_status()
+        self.smile_assign_worker.deleteLater()
+        self.smile_assign_worker = None
+
+    # ------------------------------------------------------------------
+    # Crear Tratamientos SMILE
+    # ------------------------------------------------------------------
+
+    def execute_smile_treatments_create(self, excel_path, application, duplicates):
+        if getattr(self, "smile_treatments_create_worker", None):
+            return
+
+        dialog = SmileAdminCredentialsDialog(self)
+        if not dialog.exec():
+            dialog.deleteLater()
+            return
+        credentials = dialog.take_credentials()
+        dialog.deleteLater()
+        username = credentials.pop("username")
+        password = credentials.pop("password")
+        credentials.clear()
+
+        self.smile_treatments_create_started_at = datetime.now()
+        self.smile_treatments_create_username = username
+        self.smile_treatments_create_page.set_execution_active(True)
+        self.smile_treatments_create_progress = QProgressDialog(
+            "Iniciando sesión en SMILE Administrador...", "", 0, 1, self
+        )
+        self.smile_treatments_create_progress.setCancelButton(None)
+        self.smile_treatments_create_progress.setWindowTitle("Crear Tratamientos SMILE")
+        self.smile_treatments_create_progress.setMinimumDuration(0)
+        self.smile_treatments_create_progress.setValue(0)
+
+        self.smile_treatments_create_worker = SmileTreatmentsCreateWorker(
+            username=username,
+            password=password,
+            excel_path=excel_path,
+            application=application,
+            duplicates=duplicates,
+            parent=self,
+        )
+        password = None
+        self.smile_treatments_create_worker.progress.connect(
+            self.update_smile_treatments_create_progress
+        )
+        self.smile_treatments_create_worker.finished_process.connect(
+            self.smile_treatments_create_finished
+        )
+        self.smile_treatments_create_worker.failed.connect(self.smile_treatments_create_failed)
+        self.smile_treatments_create_worker.start()
+
+    def update_smile_treatments_create_progress(self, data):
+        total = max(data.get("total", 0), 1)
+        self.smile_treatments_create_progress.setMaximum(total)
+        self.smile_treatments_create_progress.setValue(data.get("actual", 0))
+        self.smile_treatments_create_progress.setLabelText(
+            data.get("mensaje", "Creando tratamientos...")
+        )
+
+    def smile_treatments_create_finished(self, result):
+        finished_at = datetime.now()
+        self.smile_treatments_create_progress.close()
+        errors = result.get("errores", 0)
+        status = "completed" if errors == 0 else "completed_with_errors"
+        message = (
+            "Excel movido a Procesados."
+            if errors == 0
+            else "Excel conservado en Pendientes para reintento."
+        )
+        try:
+            save_execution(
+                module_id="smile_treatments_create",
+                module_name="Crear Tratamientos SMILE",
+                started_at=self.smile_treatments_create_started_at,
+                finished_at=finished_at,
+                status=status,
+                username=self.smile_treatments_create_username,
+                total=result.get("total", 0),
+                processed=result.get("creados", 0),
+                errors=errors,
+                skipped=result.get("ya_existian", 0),
+                message=message,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        self.smile_treatments_create_page.set_execution_active(False)
+        self.smile_treatments_create_page.refresh_status()
+        summary = QMessageBox(self)
+        summary.setIcon(QMessageBox.Icon.Information)
+        summary.setWindowTitle("Proceso terminado")
+        omitted = result.get("omitidos", 0)
+        existing = result.get("ya_existian_detalle", [])
+        existing_lines = [
+            f'• {item["descripcion"]}: ya existe ({item["codigos"]})'
+            for item in existing[:12]
+        ]
+        if len(existing) > 12:
+            existing_lines.append(f"… y {len(existing) - 12} más (ver auditoría).")
+        summary.setText(
+            "Proceso terminado.\n\n"
+            f'Tratamientos en el Excel: {result.get("total", 0)}\n'
+            f'Creados: {result.get("creados", 0)}\n'
+            f'Ya existían (no se crearon): {result.get("ya_existian", 0)}\n'
+            f"Errores: {errors}\n"
+            + (f"Filas omitidas del Excel: {omitted}\n" if omitted else "")
+            + f"\n{message}"
+            + (
+                "\n\nYa existían:\n" + "\n".join(existing_lines)
+                if existing_lines
+                else ""
+            )
+            + (
+                "\n\nCreados SIN «Lleva laboratorio» (no había trabajo de "
+                "laboratorio; márcalo a mano cuando lo tengas):\n"
+                + "\n".join(
+                    f'• {item["codigo"]} {item["descripcion"]}'
+                    for item in result.get("sin_check_laboratorio", [])[:12]
+                )
+                if result.get("sin_check_laboratorio")
+                else ""
+            )
+        )
+        audit_path = result.get("log_path")
+        audit_button = summary.addButton("Ver auditoría", QMessageBox.ButtonRole.ActionRole)
+        close_button = summary.addButton("Cerrar", QMessageBox.ButtonRole.AcceptRole)
+        audit_button.setEnabled(bool(audit_path))
+        summary.setDefaultButton(close_button)
+        summary.exec()
+        if summary.clickedButton() is audit_button:
+            self.smile_treatments_create_page.open_audit(audit_path, self)
+
+        self.smile_treatments_create_worker.deleteLater()
+        self.smile_treatments_create_worker = None
+
+    def smile_treatments_create_failed(self, result):
+        finished_at = datetime.now()
+        self.smile_treatments_create_progress.close()
+        error = result.get("error") or "La creación de tratamientos no pudo completarse."
+        try:
+            save_execution(
+                module_id="smile_treatments_create",
+                module_name="Crear Tratamientos SMILE",
+                started_at=self.smile_treatments_create_started_at,
+                finished_at=finished_at,
+                status="failed",
+                username=self.smile_treatments_create_username,
+                total=0,
+                processed=0,
+                errors=1,
+                skipped=0,
+                message=error,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        QMessageBox.critical(
+            self,
+            "Crear Tratamientos SMILE",
+            f"La automatización no pudo continuar.\n\n{error}",
+        )
+        self.smile_treatments_create_page.set_execution_active(False)
+        self.smile_treatments_create_page.refresh_status()
+        self.smile_treatments_create_worker.deleteLater()
+        self.smile_treatments_create_worker = None
+
+    # ------------------------------------------------------------------
+    # Modificar Tratamientos SMILE
+    # ------------------------------------------------------------------
+
+    def execute_smile_treatments_update(self, excel_path):
+        if getattr(self, "smile_treatments_update_worker", None):
+            return
+
+        dialog = SmileAdminCredentialsDialog(self)
+        if not dialog.exec():
+            dialog.deleteLater()
+            return
+        credentials = dialog.take_credentials()
+        dialog.deleteLater()
+        username = credentials.pop("username")
+        password = credentials.pop("password")
+        credentials.clear()
+
+        self.smile_treatments_update_started_at = datetime.now()
+        self.smile_treatments_update_username = username
+        self.smile_treatments_update_page.set_execution_active(True)
+        self.smile_treatments_update_progress = QProgressDialog(
+            "Iniciando sesión en SMILE Administrador...", "", 0, 1, self
+        )
+        self.smile_treatments_update_progress.setCancelButton(None)
+        self.smile_treatments_update_progress.setWindowTitle("Modificar Tratamientos SMILE")
+        self.smile_treatments_update_progress.setMinimumDuration(0)
+        self.smile_treatments_update_progress.setValue(0)
+
+        self.smile_treatments_update_worker = SmileTreatmentsUpdateWorker(
+            username=username,
+            password=password,
+            excel_path=excel_path,
+            parent=self,
+        )
+        password = None
+        self.smile_treatments_update_worker.progress.connect(
+            self.update_smile_treatments_update_progress
+        )
+        self.smile_treatments_update_worker.finished_process.connect(
+            self.smile_treatments_update_finished
+        )
+        self.smile_treatments_update_worker.failed.connect(self.smile_treatments_update_failed)
+        self.smile_treatments_update_worker.start()
+
+    def update_smile_treatments_update_progress(self, data):
+        total = max(data.get("total", 0), 1)
+        self.smile_treatments_update_progress.setMaximum(total)
+        self.smile_treatments_update_progress.setValue(data.get("actual", 0))
+        self.smile_treatments_update_progress.setLabelText(
+            data.get("mensaje", "Modificando tratamientos...")
+        )
+
+    def smile_treatments_update_finished(self, result):
+        finished_at = datetime.now()
+        self.smile_treatments_update_progress.close()
+        errors = result.get("errores", 0)
+        not_found = result.get("no_encontrados", 0)
+        problems = errors + not_found
+        status = "completed" if problems == 0 else "completed_with_errors"
+        message = (
+            "Excel movido a Procesados."
+            if result.get("archivo_procesado")
+            else "Excel conservado en Pendientes para revisar."
+        )
+        try:
+            save_execution(
+                module_id="smile_treatments_update",
+                module_name="Modificar Tratamientos SMILE",
+                started_at=self.smile_treatments_update_started_at,
+                finished_at=finished_at,
+                status=status,
+                username=self.smile_treatments_update_username,
+                total=result.get("total", 0),
+                processed=result.get("modificados", 0),
+                errors=problems,
+                skipped=result.get("sin_cambio", 0),
+                message=message,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        self.smile_treatments_update_page.set_execution_active(False)
+        self.smile_treatments_update_page.refresh_status()
+        summary = QMessageBox(self)
+        summary.setIcon(
+            QMessageBox.Icon.Information if problems == 0 else QMessageBox.Icon.Warning
+        )
+        summary.setWindowTitle("Proceso terminado")
+        omitted = result.get("omitidos", 0)
+        by_description = result.get("por_descripcion", [])
+        summary.setText(
+            "Proceso terminado.\n\n"
+            f'Tratamientos en el Excel: {result.get("total", 0)}\n'
+            f'Modificados: {result.get("modificados", 0)}\n'
+            f'Ya tenían ese costo: {result.get("sin_cambio", 0)}\n'
+            f"No encontrados en SMILE: {not_found}\n"
+            f"Errores: {errors}\n"
+            + (f"Filas omitidas del Excel: {omitted}\n" if omitted else "")
+            + f"\n{message}"
+            + (
+                "\n\nEncontrados por descripción (el código del Excel no "
+                "existe en SMILE):\n"
+                + "\n".join(
+                    f'• Excel {item["codigo_excel"] or "(sin código)"} → SMILE '
+                    f'{item["codigo"]}  {item["descripcion"]}'
+                    for item in by_description[:12]
+                )
+                if by_description
+                else ""
+            )
+            + ("\n\nRevisa la auditoría para ver el detalle." if problems else "")
+        )
+        audit_path = result.get("log_path")
+        audit_button = summary.addButton("Ver auditoría", QMessageBox.ButtonRole.ActionRole)
+        close_button = summary.addButton("Cerrar", QMessageBox.ButtonRole.AcceptRole)
+        audit_button.setEnabled(bool(audit_path))
+        summary.setDefaultButton(close_button)
+        summary.exec()
+        if summary.clickedButton() is audit_button:
+            self.smile_treatments_update_page.open_audit(audit_path, self)
+
+        self.smile_treatments_update_worker.deleteLater()
+        self.smile_treatments_update_worker = None
+
+    def smile_treatments_update_failed(self, result):
+        finished_at = datetime.now()
+        self.smile_treatments_update_progress.close()
+        error = result.get("error") or "La modificación de tratamientos no pudo completarse."
+        try:
+            save_execution(
+                module_id="smile_treatments_update",
+                module_name="Modificar Tratamientos SMILE",
+                started_at=self.smile_treatments_update_started_at,
+                finished_at=finished_at,
+                status="failed",
+                username=self.smile_treatments_update_username,
+                total=0,
+                processed=0,
+                errors=1,
+                skipped=0,
+                message=error,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        QMessageBox.critical(
+            self,
+            "Modificar Tratamientos SMILE",
+            f"La automatización no pudo continuar.\n\n{error}",
+        )
+        self.smile_treatments_update_page.set_execution_active(False)
+        self.smile_treatments_update_page.refresh_status()
+        self.smile_treatments_update_worker.deleteLater()
+        self.smile_treatments_update_worker = None
+
+    # ------------------------------------------------------------------
+    # Inactivar Tratamientos SMILE
+    # ------------------------------------------------------------------
+
+    def execute_smile_treatments_deactivate(self, excel_path):
+        if getattr(self, "smile_treatments_deactivate_worker", None):
+            return
+
+        dialog = SmileAdminCredentialsDialog(self)
+        if not dialog.exec():
+            dialog.deleteLater()
+            return
+        credentials = dialog.take_credentials()
+        dialog.deleteLater()
+        username = credentials.pop("username")
+        password = credentials.pop("password")
+        credentials.clear()
+
+        self.smile_treatments_deactivate_started_at = datetime.now()
+        self.smile_treatments_deactivate_username = username
+        self.smile_treatments_deactivate_page.set_execution_active(True)
+        self.smile_treatments_deactivate_progress = QProgressDialog(
+            "Iniciando sesión en SMILE Administrador...", "", 0, 1, self
+        )
+        self.smile_treatments_deactivate_progress.setCancelButton(None)
+        self.smile_treatments_deactivate_progress.setWindowTitle("Inactivar Tratamientos SMILE")
+        self.smile_treatments_deactivate_progress.setMinimumDuration(0)
+        self.smile_treatments_deactivate_progress.setValue(0)
+
+        self.smile_treatments_deactivate_worker = SmileTreatmentsDeactivateWorker(
+            username=username,
+            password=password,
+            excel_path=excel_path,
+            parent=self,
+        )
+        password = None
+        self.smile_treatments_deactivate_worker.progress.connect(
+            self.update_smile_treatments_deactivate_progress
+        )
+        self.smile_treatments_deactivate_worker.finished_process.connect(
+            self.smile_treatments_deactivate_finished
+        )
+        self.smile_treatments_deactivate_worker.failed.connect(self.smile_treatments_deactivate_failed)
+        self.smile_treatments_deactivate_worker.start()
+
+    def update_smile_treatments_deactivate_progress(self, data):
+        total = max(data.get("total", 0), 1)
+        self.smile_treatments_deactivate_progress.setMaximum(total)
+        self.smile_treatments_deactivate_progress.setValue(data.get("actual", 0))
+        self.smile_treatments_deactivate_progress.setLabelText(
+            data.get("mensaje", "Inactivando tratamientos...")
+        )
+
+    def smile_treatments_deactivate_finished(self, result):
+        finished_at = datetime.now()
+        self.smile_treatments_deactivate_progress.close()
+        errors = result.get("errores", 0)
+        not_found = result.get("no_encontrados", 0)
+        problems = errors + not_found
+        status = "completed" if problems == 0 else "completed_with_errors"
+        message = (
+            "Excel movido a Procesados."
+            if result.get("archivo_procesado")
+            else "Excel conservado en Pendientes para revisar."
+        )
+        try:
+            save_execution(
+                module_id="smile_treatments_deactivate",
+                module_name="Inactivar Tratamientos SMILE",
+                started_at=self.smile_treatments_deactivate_started_at,
+                finished_at=finished_at,
+                status=status,
+                username=self.smile_treatments_deactivate_username,
+                total=result.get("total", 0),
+                processed=result.get("inactivados", 0),
+                errors=problems,
+                skipped=result.get("ya_inactivos", 0),
+                message=message,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        self.smile_treatments_deactivate_page.set_execution_active(False)
+        self.smile_treatments_deactivate_page.refresh_status()
+        summary = QMessageBox(self)
+        summary.setIcon(
+            QMessageBox.Icon.Information if problems == 0 else QMessageBox.Icon.Warning
+        )
+        summary.setWindowTitle("Proceso terminado")
+        omitted = result.get("omitidos", 0)
+        by_description = result.get("por_descripcion", [])
+        summary.setText(
+            "Proceso terminado.\n\n"
+            f'Tratamientos en el Excel: {result.get("total", 0)}\n'
+            f'Inactivados: {result.get("inactivados", 0)}\n'
+            f'Ya estaban inactivos: {result.get("ya_inactivos", 0)}\n'
+            f"No encontrados en SMILE: {not_found}\n"
+            f"Errores: {errors}\n"
+            + (f"Filas omitidas del Excel: {omitted}\n" if omitted else "")
+            + f"\n{message}"
+            + (
+                "\n\nEncontrados por descripción (el código del Excel no "
+                "existe en SMILE):\n"
+                + "\n".join(
+                    f'• Excel {item["codigo_excel"] or "(sin código)"} → SMILE '
+                    f'{item["codigo"]}  {item["descripcion"]}'
+                    for item in by_description[:12]
+                )
+                if by_description
+                else ""
+            )
+            + ("\n\nRevisa la auditoría para ver el detalle." if problems else "")
+        )
+        audit_path = result.get("log_path")
+        audit_button = summary.addButton("Ver auditoría", QMessageBox.ButtonRole.ActionRole)
+        close_button = summary.addButton("Cerrar", QMessageBox.ButtonRole.AcceptRole)
+        audit_button.setEnabled(bool(audit_path))
+        summary.setDefaultButton(close_button)
+        summary.exec()
+        if summary.clickedButton() is audit_button:
+            self.smile_treatments_deactivate_page.open_audit(audit_path, self)
+
+        self.smile_treatments_deactivate_worker.deleteLater()
+        self.smile_treatments_deactivate_worker = None
+
+    def smile_treatments_deactivate_failed(self, result):
+        finished_at = datetime.now()
+        self.smile_treatments_deactivate_progress.close()
+        error = result.get("error") or "La inactivación de tratamientos no pudo completarse."
+        try:
+            save_execution(
+                module_id="smile_treatments_deactivate",
+                module_name="Inactivar Tratamientos SMILE",
+                started_at=self.smile_treatments_deactivate_started_at,
+                finished_at=finished_at,
+                status="failed",
+                username=self.smile_treatments_deactivate_username,
+                total=0,
+                processed=0,
+                errors=1,
+                skipped=0,
+                message=error,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        QMessageBox.critical(
+            self,
+            "Inactivar Tratamientos SMILE",
+            f"La automatización no pudo continuar.\n\n{error}",
+        )
+        self.smile_treatments_deactivate_page.set_execution_active(False)
+        self.smile_treatments_deactivate_page.refresh_status()
+        self.smile_treatments_deactivate_worker.deleteLater()
+        self.smile_treatments_deactivate_worker = None
+
+    # ------------------------------------------------------------------
+    # Desasignar Paciente de Prueba SMILE
+    # ------------------------------------------------------------------
+
+    def execute_smile_unassign(self, excel_path):
+        if getattr(self, "smile_unassign_worker", None):
+            return
+
+        dialog = SmileCredentialsDialog(self)
+        if not dialog.exec():
+            dialog.deleteLater()
+            return
+        credentials = dialog.get_credentials()
+        dialog.deleteLater()
+        username = credentials.pop("username")
+        password = credentials.pop("password")
+        credentials.clear()
+
+        self.smile_unassign_started_at = datetime.now()
+        self.smile_unassign_username = username
+        self.smile_unassign_page.set_execution_active(True)
+        self.smile_unassign_progress = QProgressDialog(
+            "Iniciando sesión en SMILE...", "", 0, 1, self
+        )
+        self.smile_unassign_progress.setCancelButton(None)
+        self.smile_unassign_progress.setWindowTitle("Desasignar Paciente de Prueba SMILE")
+        self.smile_unassign_progress.setMinimumDuration(0)
+        self.smile_unassign_progress.setValue(0)
+
+        self.smile_unassign_worker = SmileUnassignWorker(
+            username=username,
+            password=password,
+            excel_path=excel_path,
+            parent=self,
+        )
+        password = None
+        self.smile_unassign_worker.progress.connect(
+            self.update_smile_unassign_progress
+        )
+        self.smile_unassign_worker.finished_process.connect(
+            self.smile_unassign_finished
+        )
+        self.smile_unassign_worker.failed.connect(self.smile_unassign_failed)
+        self.smile_unassign_worker.start()
+
+    def update_smile_unassign_progress(self, data):
+        total = max(data.get("total", 0), 1)
+        self.smile_unassign_progress.setMaximum(total)
+        self.smile_unassign_progress.setValue(data.get("actual", 0))
+        self.smile_unassign_progress.setLabelText(
+            data.get("mensaje", "Desasignando pacientes...")
+        )
+
+    def smile_unassign_finished(self, result):
+        finished_at = datetime.now()
+        self.smile_unassign_progress.close()
+        errors = result.get("errores", 0)
+        status = "completed" if errors == 0 else "completed_with_errors"
+        message = (
+            "Excel movido a Procesados."
+            if errors == 0
+            else "Excel conservado en Pendientes para reintento."
+        )
+        try:
+            save_execution(
+                module_id="smile_unassign",
+                module_name="Desasignar Paciente de Prueba SMILE",
+                started_at=self.smile_unassign_started_at,
+                finished_at=finished_at,
+                status=status,
+                username=self.smile_unassign_username,
+                total=result.get("total", 0),
+                processed=result.get("asignaciones_eliminadas", 0),
+                errors=errors,
+                skipped=result.get("no_encontrados", 0) + result.get("en_alta", 0),
+                message=message,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        self.smile_unassign_page.set_execution_active(False)
+        self.smile_unassign_page.refresh_status()
+        summary = QMessageBox(self)
+        summary.setIcon(QMessageBox.Icon.Information)
+        summary.setWindowTitle("Proceso terminado")
+        omitted = result.get("omitidos", 0)
+        in_alta = result.get("en_alta", 0)
+        summary.setText(
+            "Proceso terminado.\n\n"
+            f'Pacientes: {result.get("total", 0)}\n'
+            f'Asignaciones eliminadas: {result.get("asignaciones_eliminadas", 0)}\n'
+            f'Pacientes no encontrados: {result.get("no_encontrados", 0)}\n'
+            + (f"Asignaciones en ALTA (no se pueden eliminar): {in_alta}\n" if in_alta else "")
+            + f"Errores: {errors}\n"
+            + (f"Filas omitidas del Excel: {omitted}\n" if omitted else "")
+            + f"\n{message}"
+        )
+        audit_path = result.get("log_path")
+        audit_button = summary.addButton("Ver auditoría", QMessageBox.ButtonRole.ActionRole)
+        close_button = summary.addButton("Cerrar", QMessageBox.ButtonRole.AcceptRole)
+        audit_button.setEnabled(bool(audit_path))
+        summary.setDefaultButton(close_button)
+        summary.exec()
+        if summary.clickedButton() is audit_button:
+            self.smile_unassign_page.open_audit(audit_path, self)
+
+        self.smile_unassign_worker.deleteLater()
+        self.smile_unassign_worker = None
+
+    def smile_unassign_failed(self, result):
+        finished_at = datetime.now()
+        self.smile_unassign_progress.close()
+        error = result.get("error") or "La desasignación de pacientes no pudo completarse."
+        try:
+            save_execution(
+                module_id="smile_unassign",
+                module_name="Desasignar Paciente de Prueba SMILE",
+                started_at=self.smile_unassign_started_at,
+                finished_at=finished_at,
+                status="failed",
+                username=self.smile_unassign_username,
+                total=0,
+                processed=0,
+                errors=1,
+                skipped=0,
+                message=error,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        QMessageBox.critical(
+            self,
+            "Desasignar Paciente de Prueba SMILE",
+            f"La automatización no pudo continuar.\n\n{error}",
+        )
+        self.smile_unassign_page.set_execution_active(False)
+        self.smile_unassign_page.refresh_status()
+        self.smile_unassign_worker.deleteLater()
+        self.smile_unassign_worker = None
+
+    # ------------------------------------------------------------------
+    # Inactivar Alumnos SMILE
+    # ------------------------------------------------------------------
+
+    def execute_smile_students_delete(self, excel_path):
+        if getattr(self, "smile_students_delete_worker", None):
+            return
+
+        dialog = SmileAdminCredentialsDialog(self)
+        if not dialog.exec():
+            dialog.deleteLater()
+            return
+
+        credentials = dialog.take_credentials()
+        dialog.deleteLater()
+        username = credentials.pop("username")
+        password = credentials.pop("password")
+        credentials.clear()
+
+        self.smile_students_delete_started_at = datetime.now()
+        self.smile_students_delete_username = username
+        self.smile_students_delete_page.set_execution_active(True)
+        self.smile_students_delete_progress = QProgressDialog(
+            "Iniciando sesión en SMILE Administrador...",
+            "",
+            0,
+            1,
+            self,
+        )
+        self.smile_students_delete_progress.setCancelButton(None)
+        self.smile_students_delete_progress.setWindowTitle(
+            "Inactivar Alumnos SMILE"
+        )
+        self.smile_students_delete_progress.setMinimumDuration(0)
+        self.smile_students_delete_progress.setValue(0)
+
+        self.smile_students_delete_worker = SmileStudentsDeleteWorker(
+            username=username,
+            password=password,
+            excel_path=excel_path,
+            parent=self,
+        )
+        password = None
+        self.smile_students_delete_worker.progress.connect(
+            self.update_smile_students_delete_progress
+        )
+        self.smile_students_delete_worker.finished_process.connect(
+            self.smile_students_delete_finished
+        )
+        self.smile_students_delete_worker.failed.connect(
+            self.smile_students_delete_failed
+        )
+        self.smile_students_delete_worker.start()
+
+    def update_smile_students_delete_progress(self, data):
+        total = max(data.get("total", 0), 1)
+        self.smile_students_delete_progress.setMaximum(total)
+        self.smile_students_delete_progress.setValue(data.get("actual", 0))
+        self.smile_students_delete_progress.setLabelText(
+            data.get("mensaje", "Inactivando alumnos...")
+        )
+
+    def smile_students_delete_finished(self, result):
+        finished_at = datetime.now()
+        self.smile_students_delete_progress.close()
+        errors = result.get("errores", 0)
+        status = "completed" if errors == 0 else "completed_with_errors"
+        message = (
+            "Excel movido a Procesados."
+            if errors == 0
+            else "Excel conservado en Pendientes para reintento."
+        )
+        try:
+            save_execution(
+                module_id="smile_students_deactivate",
+                module_name="Inactivar Alumnos SMILE",
+                started_at=self.smile_students_delete_started_at,
+                finished_at=finished_at,
+                status=status,
+                username=self.smile_students_delete_username,
+                total=result.get("total", 0),
+                processed=result.get("inactivados", 0),
+                errors=errors,
+                skipped=result.get("no_encontrados", 0),
+                message=message,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        self.smile_students_delete_page.set_execution_active(False)
+        self.smile_students_delete_page.refresh_status()
+        summary = QMessageBox(self)
+        summary.setIcon(QMessageBox.Icon.Information)
+        summary.setWindowTitle("Proceso terminado")
+        omitted = result.get("omitidos", 0)
+        summary.setText(
+            "Proceso terminado.\n\n"
+            f'Total: {result.get("total", 0)}\n'
+            f'Inactivados: {result.get("inactivados", 0)}\n'
+            f'No encontrados: {result.get("no_encontrados", 0)}\n'
+            f"Errores: {errors}\n"
+            + (f"Filas omitidas del Excel: {omitted}\n" if omitted else "")
+            + f"\n{message}"
+        )
+        audit_path = result.get("log_path")
+        audit_button = summary.addButton(
+            "Ver auditoría",
+            QMessageBox.ButtonRole.ActionRole,
+        )
+        close_button = summary.addButton(
+            "Cerrar",
+            QMessageBox.ButtonRole.AcceptRole,
+        )
+        audit_button.setEnabled(bool(audit_path))
+        summary.setDefaultButton(close_button)
+        summary.exec()
+        if summary.clickedButton() is audit_button:
+            self.smile_students_delete_page.open_audit(audit_path, self)
+
+        self.smile_students_delete_worker.deleteLater()
+        self.smile_students_delete_worker = None
+
+    def smile_students_delete_failed(self, result):
+        finished_at = datetime.now()
+        self.smile_students_delete_progress.close()
+        error = result.get("error") or (
+            "La inactivación de alumnos no pudo completarse."
+        )
+        try:
+            save_execution(
+                module_id="smile_students_deactivate",
+                module_name="Inactivar Alumnos SMILE",
+                started_at=self.smile_students_delete_started_at,
+                finished_at=finished_at,
+                status="failed",
+                username=self.smile_students_delete_username,
+                total=0,
+                processed=0,
+                errors=1,
+                skipped=0,
+                message=error,
+                log_path=result.get("log_path"),
+            )
+        except Exception as exc:
+            print(f"No se pudo guardar historial: {exc}")
+
+        QMessageBox.critical(
+            self,
+            "Inactivar Alumnos SMILE",
+            f"La automatización no pudo continuar.\n\n{error}",
+        )
+        self.smile_students_delete_page.set_execution_active(False)
+        self.smile_students_delete_page.refresh_status()
+        self.smile_students_delete_worker.deleteLater()
+        self.smile_students_delete_worker = None
 
     def execute_smile_schedules(self, subjects):
         if getattr(self, "smile_schedules_worker", None):

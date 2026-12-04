@@ -37,6 +37,12 @@ from modules.smile_students.automation import (
 )
 from modules.smile_students.config import load_config
 from ui.widgets.excel_drop_zone import ExcelDropZone
+from ui.widgets.folder_files_tab import (
+    DeleteButtons,
+    add_folder_tab,
+    refresh_folder_tabs,
+    set_folder_tabs_busy,
+)
 
 
 class SmileStudentsPage(QWidget):
@@ -237,8 +243,17 @@ class SmileStudentsPage(QWidget):
         buttons.addWidget(self.audit_open_button)
         buttons.addWidget(refresh_button)
         buttons.addStretch()
+        self.audit_delete_buttons = DeleteButtons(
+            self, self.audit_table, buttons, "Auditoría",
+            lambda: load_config().log_dir, suffixes={".csv"},
+            refresh_fn=self.refresh_status, clean_text="Limpiar auditorías",
+        )
         layout.addLayout(buttons)
         self.tabs.addTab(tab, "Auditoría (0)")
+        add_folder_tab(
+            self, self.tabs, "Errores", lambda: load_config().error_dir,
+            description="Capturas de pantalla y archivos que quedaron con error al ejecutar.",
+        )
 
     @staticmethod
     def create_table(headers):
@@ -269,6 +284,7 @@ class SmileStudentsPage(QWidget):
         return label
 
     def refresh_status(self):
+        refresh_folder_tabs(self)
         config = load_config()
         try:
             prepare_directories(config)
@@ -450,6 +466,7 @@ class SmileStudentsPage(QWidget):
         )
 
     def set_execution_active(self, active):
+        set_folder_tabs_busy(self, active)
         self.execution_active = bool(active)
         self.update_action_buttons()
 

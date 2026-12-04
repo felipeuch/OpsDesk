@@ -716,43 +716,88 @@ def alumno_visible_en_tabla_asignados(
     return False
 
 
+# El buscador de "Alumnos - Asignatura" filtra al soltar cada tecla (keyup):
+# fill() solo no filtra. Se escribe el texto sin el último carácter y ese
+# último se teclea, como en el resto de los robots de SMILE.
+FILTRO_LISTO_JS = """
+termino => {
+    const norm = s => (s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+        .toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    const t = norm(termino);
+    const visibles = [...document.querySelectorAll("[id^='fila_des_']")]
+        .filter(fila => fila.offsetParent !== null);
+    return visibles.every(fila => norm(fila.innerText).includes(t));
+}
+"""
+
+
+def escribir_busqueda(page: Page, buscador: Locator, termino: str) -> None:
+    buscador.click(timeout=5000)
+    if termino:
+        buscador.fill(termino[:-1])
+        buscador.press(termino[-1])
+    else:
+        # Dejar el filtro vacío: se borra con una tecla para que SMILE lo note.
+        buscador.fill(" ")
+        buscador.press("Backspace")
+    try:
+        page.wait_for_function(FILTRO_LISTO_JS, arg=termino, timeout=4000)
+    except Exception:
+        pass
+    page.wait_for_timeout(250)
+
+
+def filas_activas_visibles(page: Page) -> list[tuple[str, str]]:
+    filas = page.locator("[id^='fila_des_']:visible")
+    resultado = []
+    for indice in range(min(filas.count(), 30)):
+        fila = filas.nth(indice)
+        try:
+            resultado.append((fila.get_attribute("id") or "", fila.inner_text(timeout=800)))
+        except Exception:
+            continue
+    return resultado
+
+
 def buscar_alumno_activo(
     page: Page,
     alumno: dict[str, object],
 ) -> tuple[Locator | None, str]:
+    """Busca primero por RUT y, si no aparece, por nombre.
+
+    Por RUT: SMILE busca también por clave, y cada fila tiene el id
+    fila_des_<RUT sin puntos ni guion>; si aparece, se usa esa fila.
+    Por nombre: se aceptan filas cuyo texto coincide con el alumno
+    (apellido paterno + otro dato); debe haber una sola.
+    """
     buscador = page.get_by_role(
         "searchbox", name=re.compile("Buscar alumno", re.I)
     )
     rut = str(alumno.get("rut", ""))
-    fila = fila_activa_por_rut(page, rut)
+
+    if rut:
+        escribir_busqueda(page, buscador, rut)
+        fila = fila_activa_por_rut(page, rut)
+        try:
+            fila.wait_for(state="visible", timeout=2500)
+            return fila, f"RUT {rut}"
+        except Exception:
+            pass
 
     for termino in construir_busquedas(alumno):
-        buscador.click(timeout=5000)
-        buscador.fill("")
-        buscador.fill(termino)
-        page.wait_for_timeout(750)
+        escribir_busqueda(page, buscador, termino)
+        coincidencias = [
+            identificador
+            for identificador, texto in filas_activas_visibles(page)
+            if identificador and coincide_nombre(texto, alumno)
+        ]
+        if len(coincidencias) == 1:
+            return page.locator(f"#{coincidencias[0]}"), f"NOMBRE {termino}"
+        if len(coincidencias) > 1:
+            # Más de un alumno con ese nombre: no se elige ninguno.
+            return None, f"NOMBRE {termino} (varios alumnos coinciden)"
 
-        try:
-            fila.wait_for(state="visible", timeout=2200)
-            texto_fila = fila.inner_text(timeout=1500)
-            if coincide_nombre(texto_fila, alumno):
-                return fila, termino
-        except Exception:
-            continue
-
-    # Último intento con la lista sin filtrar.
-    buscador.fill("")
-    page.wait_for_timeout(900)
-
-    try:
-        fila.wait_for(state="visible", timeout=1800)
-        texto_fila = fila.inner_text(timeout=1000)
-        if coincide_nombre(texto_fila, alumno):
-            return fila, "LISTA COMPLETA"
-    except Exception:
-        pass
-
-    return None, ""
+    return None, f"RUT {rut} y nombre" if rut else "nombre"
 
 
 def obtener_texto_mensaje(page: Page) -> str:
@@ -809,7 +854,11 @@ def asignar_alumno(
 
         return (
             "NO_ENCONTRADO",
-            "No se encontró la fila exacta del RUT en alumnos activos",
+            (
+                "Varios alumnos activos coinciden con el nombre; revisa el RUT"
+                if "varios" in busqueda
+                else "No se encontró el alumno en alumnos activos (ni por RUT ni por nombre)"
+            ),
             busqueda,
         )
 

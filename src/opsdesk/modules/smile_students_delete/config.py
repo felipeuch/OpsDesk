@@ -1,0 +1,41 @@
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from modules.smile_students.config import ADMIN_URL, LOGIN_URL
+
+
+@dataclass(frozen=True)
+class SmileStudentsDeleteConfig:
+    admin_url: str
+    login_url: str
+    input_dir: Path
+    processed_dir: Path
+    error_dir: Path
+    log_dir: Path
+
+
+def get_default_config(program_data_root=None):
+    program_data_root = Path(
+        program_data_root
+        or os.environ.get("PROGRAMDATA", r"C:\ProgramData")
+    )
+    automation_dir = (
+        program_data_root
+        / "OpsDesk"
+        / "automations"
+        / "smile_students_deactivate"
+    )
+
+    return SmileStudentsDeleteConfig(
+        admin_url=ADMIN_URL,
+        login_url=LOGIN_URL,
+        input_dir=automation_dir / "Entrada",
+        processed_dir=automation_dir / "Procesados",
+        error_dir=automation_dir / "Error",
+        log_dir=automation_dir / "Logs",
+    )
+
+
+def load_config():
+    return get_default_config()

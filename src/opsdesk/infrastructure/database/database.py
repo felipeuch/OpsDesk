@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from datetime import datetime
 
@@ -43,7 +44,7 @@ def column_exists(
 
 
 def initialize_database():
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         connection.execute(
             """
             CREATE TABLE IF NOT EXISTS executions (
@@ -108,7 +109,7 @@ def save_execution(
         finished_at - started_at
     ).total_seconds()
 
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         cursor = connection.execute(
             """
             INSERT INTO executions (
@@ -151,7 +152,7 @@ def save_execution(
 
 
 def get_executions():
-    with get_connection() as connection:
+    with closing(get_connection()) as connection:
         cursor = connection.execute(
             """
             SELECT *
@@ -161,3 +162,42 @@ def get_executions():
         )
 
         return cursor.fetchall()
+
+def count_executions() -> int:
+    with closing(get_connection()) as connection:
+        row = connection.execute(
+            "SELECT COUNT(*) AS total FROM executions"
+        ).fetchone()
+        return int(row["total"])
+
+
+def delete_executions(ids) -> int:
+    """Elimina registros del historial por id. No toca los archivos de log."""
+    ids = [int(value) for value in ids]
+    if not ids:
+        return 0
+    placeholders = ", ".join("?" for _ in ids)
+    with closing(get_connection()) as connection:
+        cursor = connection.execute(
+            f"DELETE FROM executions WHERE id IN ({placeholders})",
+            ids,
+        )
+        connection.commit()
+        return cursor.rowcount
+
+
+def clear_executions(older_than: datetime | None = None) -> int:
+    """Limpia el historial completo o solo lo iniciado antes de older_than.
+
+    No toca los archivos de log ni las auditorías de cada módulo.
+    """
+    with closing(get_connection()) as connection:
+        if older_than is None:
+            cursor = connection.execute("DELETE FROM executions")
+        else:
+            cursor = connection.execute(
+                "DELETE FROM executions WHERE started_at < ?",
+                (older_than.isoformat(),),
+            )
+        connection.commit()
+        return cursor.rowcount

@@ -134,6 +134,8 @@ def login_si_es_necesario(
         )
 
     page.goto(
+        # Documentos SMILE no usa OPSDESK_SMILE_BASE_URL: siempre va a la
+        # dirección configurada (producción).
         config.smile_url,
         wait_until="domcontentloaded",
         timeout=30000,

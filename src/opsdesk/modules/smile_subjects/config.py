@@ -2,9 +2,13 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from infrastructure.smile_site import resolve_smile_url
 
-ADMIN_URL = "https://smileclinica.udd.cl/ADMINISTRADOR/index.php/alumnos"
-LOGIN_URL = (
+
+ADMIN_URL = resolve_smile_url(
+    "https://smileclinica.udd.cl/ADMINISTRADOR/index.php/alumnos"
+)
+LOGIN_URL = resolve_smile_url(
     "https://smileclinica.udd.cl/ADMINISTRADOR/"
     "index.php/autentificacion/login/"
 )

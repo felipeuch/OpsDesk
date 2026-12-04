@@ -21,6 +21,9 @@ $ErrorActionPreference = "Stop"
 # ============================================================
 # AUTOMATIZACION DE HORARIOS DE SALAS
 # Version estable: horas correctas y modulos vacios ocultos.
+# Genera DOS archivos:
+#   - HORARIOS SEMANA ... .xlsx                      solo modulos con horario
+#   - HORARIOS SEMANA ... (TODOS LOS MODULOS).xlsx   los 8 modulos visibles
 # Requiere Microsoft Excel instalado en Windows.
 # ============================================================
 
@@ -312,6 +315,18 @@ function Reset-RoomSheet {
     $Worksheet.Columns.Item(10).Hidden = $true
 }
 
+function Show-AllModules {
+    param($Worksheet)
+
+    $allModuleRows = $Worksheet.Range("A12:A27")
+    try {
+        $allModuleRows.EntireRow.Hidden = $false
+    }
+    finally {
+        Release-ComObject $allModuleRows
+    }
+}
+
 function Hide-EmptyModules {
     param(
         $Worksheet,
@@ -442,6 +457,11 @@ if (Test-Path $outputPath) {
     $outputPath = Join-Path $SalidaDir ("{0}_REPROCESO_{1}.xlsx" -f $outputBaseName, (Get-Date -Format "HHmmss"))
 }
 
+# Version con todos los modulos visibles (mismo nombre + sufijo).
+$outputPathTodos = Join-Path $SalidaDir (
+    [IO.Path]::GetFileNameWithoutExtension($outputPath) + " (TODOS LOS MODULOS).xlsx"
+)
+
 Copy-Item -Path $PlantillaPath -Destination $outputPath -Force
 
 $excel = $null
@@ -566,7 +586,9 @@ try {
             Add-Reservation -Worksheet $ws -DayIndex $event.DayIndex -StartModule $event.StartModule -EndModule $event.EndModule -Text $event.Text
         }
 
-        Hide-EmptyModules -Worksheet $ws -Events $eventsBySheet[$info.Sheet]
+        # Primero quedan los 8 modulos visibles (version TODOS LOS MODULOS).
+        # Los vacios se ocultan mas abajo, despues de guardar esa copia.
+        Show-AllModules -Worksheet $ws
 
         $usedModuleCount = @(
             $eventsBySheet[$info.Sheet] |
@@ -574,7 +596,7 @@ try {
                 Sort-Object -Unique
         ).Count
 
-        Write-Log "Hoja $($info.Sheet): $($eventsBySheet[$info.Sheet].Count) reservas en $usedModuleCount modulo(s); modulos vacios ocultos."
+        Write-Log "Hoja $($info.Sheet): $($eventsBySheet[$info.Sheet].Count) reservas en $usedModuleCount modulo(s)."
         Release-ComObject $ws
     }
 
@@ -586,6 +608,23 @@ try {
     $norte.PageSetup.PrintArea = '$A$1:$I$27'
     Write-Log "Hoja 2 norte conservada con contenido fijo."
     Release-ComObject $norte
+
+    # 1) Copia con TODOS los modulos visibles.
+    $outputWb.SaveCopyAs($outputPathTodos)
+    Write-Log "Archivo generado (todos los modulos): $outputPathTodos"
+
+    # 2) Archivo habitual: se ocultan los modulos sin reservas.
+    foreach ($mapEntry in $roomMap.GetEnumerator()) {
+        $info = $mapEntry.Value
+        $ws = $outputWb.Worksheets.Item($info.Sheet)
+        try {
+            Hide-EmptyModules -Worksheet $ws -Events $eventsBySheet[$info.Sheet]
+        }
+        finally {
+            Release-ComObject $ws
+        }
+    }
+    Write-Log "Modulos vacios ocultos en el archivo habitual."
 
     # No se modifica CutCopyMode: PowerShell Interop solo acepta xlCopy/xlCut.
     $outputWb.Save()
@@ -608,6 +647,9 @@ catch {
     Write-Log "ERROR: $($_.Exception.Message)"
     if (Test-Path $outputPath) {
         try { Remove-Item $outputPath -Force } catch {}
+    }
+    if ($outputPathTodos -and (Test-Path $outputPathTodos)) {
+        try { Remove-Item $outputPathTodos -Force } catch {}
     }
     exit 1
 }

@@ -45,6 +45,12 @@ from modules.smile_schedules.config import load_config
 from modules.smile_schedules.robot import ASIGNATURAS
 from modules.smile_students.automation import create_template
 from ui.widgets.excel_drop_zone import ExcelDropZone
+from ui.widgets.folder_files_tab import (
+    DeleteButtons,
+    add_folder_tab,
+    refresh_folder_tabs,
+    set_folder_tabs_busy,
+)
 
 
 class SmileSchedulesPage(QWidget):
@@ -282,6 +288,11 @@ class SmileSchedulesPage(QWidget):
         buttons.addWidget(self.audit_open_button)
         buttons.addWidget(refresh)
         buttons.addStretch()
+        self.audit_delete_buttons = DeleteButtons(
+            self, self.audit_table, buttons, "Auditoría",
+            lambda: load_config().log_dir, suffixes={".csv"},
+            refresh_fn=self.refresh_status, clean_text="Limpiar auditorías",
+        )
         layout.addLayout(buttons)
         self.tabs.addTab(tab, "Auditoría (0)")
 
@@ -294,7 +305,7 @@ class SmileSchedulesPage(QWidget):
         buttons = QHBoxLayout()
         self.capture_open_button = QPushButton("Abrir")
         self.capture_delete_button = QPushButton("Eliminar")
-        self.capture_clean_button = QPushButton("Limpiar capturas")
+        self.capture_clean_button = QPushButton("Limpiar errores")
         refresh = QPushButton("Actualizar")
         self.capture_open_button.clicked.connect(
             lambda: self.open_selected(self.capture_table, "Capturas")
@@ -316,7 +327,7 @@ class SmileSchedulesPage(QWidget):
         layout.addLayout(buttons)
         self.capture_delete_button.setProperty("role", "destructive")
         self.capture_clean_button.setProperty("role", "destructive")
-        self.tabs.addTab(tab, "Capturas (0)")
+        self.tabs.addTab(tab, "Errores (0)")
 
     @staticmethod
     def create_table(headers):
@@ -373,6 +384,7 @@ class SmileSchedulesPage(QWidget):
             item.setHidden(query not in item.text().casefold())
 
     def refresh_status(self):
+        refresh_folder_tabs(self)
         config = load_config()
         try:
             prepare_directories(config)
@@ -409,7 +421,7 @@ class SmileSchedulesPage(QWidget):
             self.tabs.setTabText(0, f"Pendientes ({len(pending)})")
             self.tabs.setTabText(1, f"Procesados ({len(processed)})")
             self.tabs.setTabText(2, f"Auditoría ({len(audits)})")
-            self.tabs.setTabText(3, f"Capturas ({len(captures)})")
+            self.tabs.setTabText(3, f"Errores ({len(captures)})")
         except Exception as exc:
             self.latest_info = None
             self.automation_ready = False
@@ -507,6 +519,7 @@ class SmileSchedulesPage(QWidget):
         )
 
     def set_execution_active(self, active):
+        set_folder_tabs_busy(self, active)
         self.execution_active = bool(active)
         self.update_action_buttons()
 

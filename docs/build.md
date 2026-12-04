@@ -1,6 +1,6 @@
 # Build de OpsDesk
 
-La versión 0.4.1 de la aplicación se define en `src/opsdesk/version.py`.
+La versión 0.5.0 de la aplicación se define en `src/opsdesk/version.py`.
 Incluye Documentos SMILE, Horarios de Salas, Crear Alumnos SMILE, Asignar
 Horarios a Alumnos y Asignar Asignaturas a Alumnos.
 
